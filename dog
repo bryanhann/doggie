@@ -12,16 +12,17 @@ _export DOG_DOT     ${HOME}/.dot
 _export DOG_URL     https://bryanpubliccrypt.s3.us-east-1.amazonaws.com
 _export DOG_BUCKET  s3://bryanpubliccrypt
 _export DOG_BIN     $bs.bin
+_export DOG_VAULT   $DOG_HOME/dog.vault
 _export dog_cmd     $(basename $bs)
 mkdir -p ${DOG_DOT}
+source $DOG_VAULT/activate.sh 1>&2
 ####################################################################3
 [ -z $fds0 ] && _export PATH ${DOG_BIN}:$PATH
 ####################################################################3
-[ $1. == --activate. ] && { source $DOG_HOME/activate ; $fds1 $? ; }
-[ -f $bs.d/$1        ] && { $fds0 $bs.d/"$@"          ; $fds1 $? ; }
+[ -f $bs.d/$1        ] && { $fds0 $bs.d/"$@"  ; $fds1 $? ; }
 ####################################################################3
 echo usage:
-echo "    . $dog_cmd --activate"
+echo "    $dog_cmd --location"
 for name in $(ls $bs.d); do
     [ ! -f $bs.d/$name ] && continue
     [ ! -x $bs.d/$name ] && echo "    . $dog_cmd $name"
