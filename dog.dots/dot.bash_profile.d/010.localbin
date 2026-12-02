@@ -1,0 +1,10 @@
+lbin=~/.local/bin
+mkdir -p $lbin
+case ":$PATH:" in
+    *:"$lbin":*)
+        ;;
+    *) 
+        export PATH=$lbin:$PATH
+        ;;
+esac
+

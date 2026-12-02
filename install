@@ -1,3 +1,28 @@
+#!/usr/bin/env bash
 cd $(dirname $0)
-rm -rf ~/.local/bin/dog
-ln -s $PWD/dog ~/.local/bin/dog
+echo >&2 Installing $PWD/dog
+export log=~/.dog.log
+export lbin=$HOME/.local/bin
+export real=$PWD/dog
+export link=$lbin/dog
+rm -rf $log
+rm -rf $link
+echo "}}} ln -s $real $link" >> $log
+      ln -s $real $link
+echo "}}} $PWD/dog.dots/install" >> $log
+      $PWD/dog.dots/install
+cat $log
+echo DOG is installed
+
+[ ! $1. == -y. ] && { cat << EOF ; read ; read ; read ;
+Every future bash session should activate it.
+Press enter three times to activate now
+EOF
+}
+
+
+echo
+echo ENTERING ACTIVE DOG SHELL
+bash
+echo LEAVING ACTIVE DOG SHELL
+echo

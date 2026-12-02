@@ -1,0 +1,12 @@
+fn () {
+    local dog=$(which dog)
+    [ -z $dog ] && echo $BASH_SOURCE: dog not on path && return
+    while [ -L $dog ]; do dog=$(readlink $dog); done
+    local doghome=$(dirname $dog)
+    local vault=$(dirname $dog)/dog.vault
+    [ ! -d $vault ] && echo dog.vault is locked
+    [ ! -d $vault ] && return
+    source $vault/activate.sh
+}
+fn
+

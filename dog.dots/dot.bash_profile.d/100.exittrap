@@ -1,0 +1,3 @@
+exit () {
+    echo try: builtin exit
+}

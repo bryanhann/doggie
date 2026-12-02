@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+cd $(dirname $0)
+mkdir -p ~/.backup
+for name in $(ls); do
+    [ ! "${name:0:4}" == "dot." ] && continue
+    [ ! -f $name ] && continue
+    real=$PWD/$name
+    link=~/${name:3}
+    [ -L $link ] && rm -rf $link
+    [ -f $link ] && {
+	echo "}}} mv $link ~/.backup" >> $log
+                  mv $link ~/.backup
+    }
+    echo "}}} ln -s real $link" >> $log
+          ln -s $real $link
+done
+
