@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+[   "$BASH_SOURCE" == "$0"  ] && export fds0=  && export fds1=exit 
+[ ! "$BASH_SOURCE" == "$0"  ] && export fds0=. && export fds1=return 
+bs=$BASH_SOURCE
+while [ -L $bs ]; do bs=$(readlink $bs); done
+[ ! ${bs:0:1} == / ] && echo $bs: absolute path required && $fds1
+# ASSERT: $bs is the absolute path of this script.
+####################################################################3
+_export () { export $1="$2"; }
+_export DOG_HOME    $(dirname $bs)
+_export DOG_DOT     ${HOME}/.dot
+_export DOG_URL     https://bryanpubliccrypt.s3.us-east-1.amazonaws.com
+_export DOG_BUCKET  s3://bryanpubliccrypt
+_export DOG_BIN     $bs.bin
+_export dog_cmd     $(basename $bs)
+mkdir -p ${DOG_DOT}
+####################################################################3
+[ -z $fds0 ] && _export PATH ${DOG_BIN}:$PATH
+####################################################################3
+[ $1. == --activate. ] && { source $DOG_HOME/activate ; $fds1 $? ; }
+[ -f $bs.d/$1        ] && { $fds0 $bs.d/"$@"          ; $fds1 $? ; }
+####################################################################3
+echo usage:
+echo "    . $dog_cmd --activate"
+for name in $(ls $bs.d); do
+    [ ! -f $bs.d/$name ] && continue
+    [ ! -x $bs.d/$name ] && echo "    . $dog_cmd $name"
+    [   -x $bs.d/$name ] && echo "    $dog_cmd $name"
+done
+

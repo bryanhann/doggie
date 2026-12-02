@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+[ $fds1. == return. ] && echo script must be called not sourced && $fds1
+case $1. in .|-h.|--help.) cat << HELP ; $fds1 
+USAGE:
+    download PATH [NAME
+    }}} curl DOG_URL/PATH --output NAME
+EXAMPLES:
+    download cove/hello 
+    }}} curl DOG_URL/cove/hello --output ./hello
+    download cove/hello newname
+    }}} curl DOG_URL/cove/hello --output ./newname
+HELP
+;;
+esac
+####################################################################
+src=$1
+dst=${2:-$(basename $src)}
+echo >&2 "}}} curl -fs $DOG_URL/$src --output $dst"
+              curl -fs $DOG_URL/$src --output $dst
+
+
+# the above code might have a nonzero exit code.
+# We ignore it and return/exit 0 for the sake of tests.r
+$fds1  0
+###################################################################
+

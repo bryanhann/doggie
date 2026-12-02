@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+
+[ $fds1. == return. ] && echo this script must be called not sorced && $fds1
+case $1. in -h.|--help.) cat << HELP ; $fds1 
+USAGE:
+    ls [PATH]
+    }}} aws s3 ls URL/[PATH]
+
+    PATH should begin and end with a slash. eg:
+        ls dirty/
+HELP
+;;
+esac
+
+path=/$1
+echo }}} aws s3 ls s3://bryanpubliccrypt$path >&2
+         aws s3 ls s3://bryanpubliccrypt$path
+

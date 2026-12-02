@@ -1,0 +1,3 @@
+cd $(dirname $0)
+rm -rf ~/.local/bin/dog
+ln -s $PWD/dog ~/.local/bin/dog

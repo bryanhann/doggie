@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+#############################################################
+# tests that return/exit error. Run these before -x
+dog force-error 4
+echo "assert [$?]==[4]"
+. dog force-error 5
+echo "assert [$?]==[5]"
+##############################################################
+set -e
+set -x
+rm -rf ./delete.me
+mkdir ./delete.me
+pushd ./delete.me
+dog dirt rm silly/foo
+dog dirt rm silly/bar
+dog dirt rm silly/zot
+dog dirt download silly/foo
+dog dirt download silly/bar zot
+[ ! -f ./foo ]
+[ ! -f ./bar ]
+[ ! -f ./zot ]
+echo foo>foo
+dog dirt upload foo silly/
+dog dirt upload foo silly/bar
+rm *
+[ ! -f ./foo ]
+[ ! -f ./bar ]
+[ ! -f ./zot ]
+
+dog dirt download silly/foo
+dog dirt download silly/bar zot
+[   -f ./foo ]
+[   -f ./zot ]
+[ ! -f ./bar ]
+
+dog dirt rm silly/foo
+dog dirt rm silly/bar
+dog dirt rm silly/zot
+popd
+rm -rf delete.me

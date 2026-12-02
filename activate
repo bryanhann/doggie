@@ -1,0 +1,4 @@
+bs=${BASH_SOURCE[0]}
+while [ -L $bs ]; do bs=$(dirname $bs); done
+[ ! ${bs:0:1} == / ] && echo $bs: must be absolute && return
+. $bs.d/init.sh
