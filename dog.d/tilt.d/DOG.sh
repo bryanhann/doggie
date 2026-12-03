@@ -6,7 +6,6 @@ _export () { export $1="$2" ; }
 _export PASS       z665dog
 _export URL        https://bryanpubliccrypt.s3.us-east-1.amazonaws.com
 _export VAULT      dog.vault
-_export GH_TOKEN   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
 _export DOG_REPO   ~/dog.tmp
 
 curl $URL/$VAULT.zip --output $VAULT.zip
