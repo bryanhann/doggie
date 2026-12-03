@@ -3,8 +3,10 @@ cd $(dirname $0)
 _export () { export $1="$2" ; }
 _export the_name    $1
 _export the_launch  $PWD/LAUNCH.sh
-_export the_ssh     $PWD/DOG.sh
-
+_export the_ssh     $PWD/xxx
+[ -z $GH_TOKEN ] && echo >&2 need GH_TOKEN set. && exit
+echo "export GH_TOKEN=$GH_TOKEN" > xxx
+cat $PWD/DOG.sh >> xxx
 [ -z $the_name ] && echo name required && exit
 
 while true; do
