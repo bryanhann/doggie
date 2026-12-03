@@ -1,0 +1,8 @@
+id=$(aws ec2 describe-instances \
+  --filters "Name=tag:Name,Values=$1" \
+  --query "Reservations[*].Instances[*].InstanceId" \
+  --output text)
+
+[ -z $id ] && echo >&2 tilt: bad name && exit 1
+echo $id
+

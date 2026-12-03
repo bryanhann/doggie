@@ -1,0 +1,3 @@
+id=$(dog tilt id4name $1) || exit $?
+aws ec2 start-instances --instance-ids $id
+

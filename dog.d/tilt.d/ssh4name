@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+ip=$(dog tilt ip4name $1) || exit
+shift
+echo "}}}" ssh -i ~/.aws/hope.pem ec2-user@$ip "$@"
+           ssh -i ~/.aws/hope.pem ec2-user@$ip "$@"

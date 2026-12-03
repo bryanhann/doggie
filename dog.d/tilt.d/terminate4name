@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+
+NAME=$1
+
+if [ ! "${NAME:0:4}" == "tmp_" ]; then
+    echo ignoring non-tmp $NAME
+    exit
+elif [[ "$NAME" == *"keep"* ]]; then
+    echo ignoring keeper $NAME
+    exit
+fi
+
+id=$(dog tilt id4name $1)
+aws ec2 terminate-instances --instance-ids $id
+

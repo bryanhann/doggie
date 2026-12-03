@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+id=$(dog tilt id4name $1) || exit $?
+aws ec2 stop-instances --instance-ids $id
+

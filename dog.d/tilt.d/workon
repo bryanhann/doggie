@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+cd $(dirname $0)
+unset SECRETS_LOADED
+. $PWD/SECRETS/activate.sh
+[ -z $SECRETS_LOADED ] && {
+    echo could not load secrets
+    echo "did you unzip [SECRETS.zip]?"
+    exit
+}
+echo ++INNER
+export PATH=$PATH:$PWD
+table
+bash
+echo --INNER
+

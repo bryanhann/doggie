@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+id=$(dog tilt id4name $1) || exit 1
+ip=$(aws ec2 describe-instances \
+	--query "Reservations[*].Instances[*].{PublicIp:PublicIpAddress}" \
+	--instance-ids $id \
+	--output text)
+[ $ip. == None. ] && {
+	echo >&2 tilt: no ip
+        exit 1
+}
+echo $ip
+

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+ip=$(dog tilt ip4name $1) || exit
+src=$2
+dst=$3
+[ $ip. == . ] && exit
+shift
+echo }}} scp -i ~/.aws/hope.pem $src ec2-user@$ip:$dst
+         scp -i ~/.aws/hope.pem $src ec2-user@$ip:$dst

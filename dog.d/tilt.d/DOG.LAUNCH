@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+cd $(dirname $0)
+_export () { export $1="$2" ; }
+_export the_name    $1
+_export the_launch  $PWD/LAUNCH.sh
+_export the_ssh     $PWD/DOG.sh
+
+[ -z $the_name ] && echo name required && exit
+
+while true; do
+    the_state=$(dog tilt state4name $the_name)
+    echo state: $the_state
+    case $the_state. in
+         .)
+             echo "#### launching the dog"
+	     dog tilt launch4name4script $the_name $the_launch > ~/launch.log
+             echo sleeping 5 seconds
+             continue
+             ;;
+         stopped.)
+             echo "#### starting the dog"
+	     dog tilt start4name $the_name
+             ;;
+         running.)
+             echo "#### configuring the dog"
+	     sleep 10
+	     dog tilt ssh4name $the_name "mkdir -p ~/.dog; echo $the_name > ~/.dog/name"
+	     dog tilt ssh4name4file    $the_name $the_ssh
+             echo "#### logging into the dog"
+	     dog tilt ssh4name $the_name
+             echo "#### you have logging out of the dog"
+             break
+             ;;
+     esac
+     sleep 1
+done
+
+if [ $2. == --stop. ]; then
+    echo "#### stopping the dog"
+    dog tilt stop4name $the_name
+fi

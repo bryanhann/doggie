@@ -1,0 +1,12 @@
+cd $(dirname $0)
+name=$1
+root=$2
+ip=$(ip4name $name)
+pem=~/.aws/hope.pem
+echo $ip
+ls -a $root
+#rsync -avzn $root/.[!.]* ec2-user@$ip:~/ -i $pem
+# rsync -avzn $root/.[a-z][a-z]* ec2-user@$ip:~/ -i $pem
+#rsync -avzn $root/* ec2-user@$ip:~/ -i $pem
+rsync -avzn $root/* ec2-user@$ip -i $pem
+

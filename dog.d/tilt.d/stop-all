@@ -1,0 +1,3 @@
+for name in $(dog tilt names); do
+    dog tilt stop4name $name
+done

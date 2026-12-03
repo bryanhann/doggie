@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+NAME=$1
+SCRIPT=$2
+ip=$(dog tilt ip4name $NAME)
+
+ssh -i ~/.aws/hope.pem ec2-user@$ip 'bash -s' < $SCRIPT

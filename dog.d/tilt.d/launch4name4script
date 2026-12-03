@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+_export () { export $1="$2"; }
+
+_export NAME $1
+_export SCRIPT $2
+
+if [ $SCRIPT.  == . ]; then
+     echo usage: launch NAME SCRIPT
+     exit
+fi
+
+
+for name in $(dog tilt names); do
+    [ $1. == $name. ] && echo name taken
+    [ $1. == $name. ] && exit
+done
+
+
+_export KEY       hope
+_export SG        sg-02f95bde7cd2ed185
+_export AMI       ami-096ef200a877f36af
+_export TAGS      "ResourceType=instance,Tags=[{Key=Name,Value=$NAME}]" 
+_export LAUNCH    LAUNCH.sh
+_export TYPE      t2.micro
+_export COUNT     1
+
+
+
+aws ec2 run-instances            \
+  --image-id           $AMI      \
+  --count              $COUNT    \
+  --instance-type      $TYPE     \
+  --key-name           $KEY      \
+  --security-group-ids $SG       \
+  --tag-specifications $TAGS     \
+  --user-data          file://$LAUNCH 
+
