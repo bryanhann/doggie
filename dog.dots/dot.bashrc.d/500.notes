@@ -1,0 +1,5 @@
+dognote try: ssh-add
+dognote to work on an editable dog:
+dognote "    1)  . dog . ghtoken"
+dognote "    2)  gh repo clone doggie ~/dog.real"
+dognote "    3)  ~/dog.real/install"
