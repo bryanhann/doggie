@@ -1,3 +1,4 @@
+source ~/dog.vault/activate.sh
 fn () {
     local dog=$(which dog)
     [ -z $dog ] && echo $BASH_SOURCE: dog not on path && return
@@ -8,5 +9,5 @@ fn () {
     [ ! -d $vault ] && return
     source $vault/activate.sh
 }
-fn
+#fn
 
