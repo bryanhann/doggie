@@ -7,6 +7,7 @@ export real=$PWD/dog
 export link=$lbin/dog
 rm -rf $log
 rm -rf $link
+mkdir -p $lbin
 echo "}}} ln -s $real $link" >> $log
       ln -s $real $link
 echo "}}} $PWD/dog.dots/install" >> $log
