@@ -4,6 +4,7 @@
 bs=$BASH_SOURCE
 while [ -L $bs ]; do bs=$(readlink $bs); done
 [ ! ${bs:0:1} == / ] && echo $bs: absolute path required && $fds1
+####################################################################3
 # ASSERT: $bs is the absolute path of this script.
 ####################################################################3
 _export () { export $1="$2"; }
@@ -15,8 +16,6 @@ _export DOG_BIN     $bs.bin
 _export DOG_VAULT   $DOG_HOME/dog.vault
 _export dog_cmd     $(basename $bs)
 mkdir -p ${DOG_DOT}
-source ~/dog.vault/activate.sh
-#source $DOG_VAULT/activate.sh 1>&2
 ####################################################################3
 [ -z $fds0 ] && _export PATH ${DOG_BIN}:$PATH
 ####################################################################3
