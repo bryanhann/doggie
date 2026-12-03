@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+
+"""Vibe coded with google gemini
+
+Amazing!
+"""
+
+import configparser
+import datetime
+import hashlib
+import hmac
+import os
+import sys
+import time
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+
+
+def sign(key, msg):
+    return hmac.new(key, msg.encode("utf-8"), hashlib.sha256).digest()
+
+
+def get_signature_key(key, date_stamp, region, service):
+    k_date = sign(("AWS4" + key).encode("utf-8"), date_stamp)
+    k_region = sign(k_date, region)
+    k_service = sign(k_region, service)
+    return sign(k_service, "aws4_request")
+
+
+def get_aws_config():
+    access_key = os.environ.get("AWS_ACCESS_KEY_ID")
+    secret_key = os.environ.get("AWS_SECRET_ACCESS_KEY")
+    session_token = os.environ.get("AWS_SESSION_TOKEN")
+    region = os.environ.get("AWS_DEFAULT_REGION") or os.environ.get("AWS_REGION")
+    profile = os.environ.get("AWS_PROFILE", "default")
+
+    if not access_key or not secret_key:
+        creds_path = os.path.expanduser("~/.aws/credentials")
+        if os.path.isfile(creds_path):
+            cp = configparser.ConfigParser()
+            cp.read(creds_path)
+            if profile in cp:
+                access_key = access_key or cp[profile].get("aws_access_key_id")
+                secret_key = secret_key or cp[profile].get("aws_secret_access_key")
+                session_token = session_token or cp[profile].get("aws_session_token")
+
+    if not region:
+        cfg_path = os.path.expanduser("~/.aws/config")
+        if os.path.isfile(cfg_path):
+            cp = configparser.ConfigParser()
+            cp.read(cfg_path)
+            sec = "default" if profile == "default" else f"profile {profile}"
+            if sec in cp:
+                region = cp[sec].get("region")
+
+    if not access_key or not secret_key:
+        sys.exit("Error: AWS credentials not found in environment or ~/.aws/credentials.")
+
+    return access_key, secret_key, session_token, region or "us-east-1"
+
+
+def ec2_request(params):
+    access_key, secret_key, session_token, region = get_aws_config()
+    host = f"ec2.{region}.amazonaws.com"
+    endpoint = f"https://{host}/"
+
+    params["Version"] = "2016-11-15"
+    query_string = urllib.parse.urlencode(
+        sorted(params.items()), quote_via=urllib.parse.quote
+    )
+
+    t = datetime.datetime.now(datetime.timezone.utc)
+    amz_date = t.strftime("%Y%m%dT%H%M%SZ")
+    date_stamp = t.strftime("%Y%m%d")
+
+    headers = {"host": host, "x-amz-date": amz_date}
+    if session_token:
+        headers["x-amz-security-token"] = session_token
+
+    signed_headers = ";".join(sorted(headers.keys()))
+    canonical_headers = "".join(f"{k}:{headers[k]}\n" for k in sorted(headers.keys()))
+    payload_hash = hashlib.sha256(b"").hexdigest()
+
+    canonical_request = (
+        f"GET\n/\n{query_string}\n{canonical_headers}\n{signed_headers}\n{payload_hash}"
+    )
+
+    credential_scope = f"{date_stamp}/{region}/ec2/aws4_request"
+    string_to_sign = (
+        f"AWS4-HMAC-SHA256\n{amz_date}\n{credential_scope}\n"
+        f"{hashlib.sha256(canonical_request.encode('utf-8')).hexdigest()}"
+    )
+
+    signing_key = get_signature_key(secret_key, date_stamp, region, "ec2")
+    signature = hmac.new(
+        signing_key, string_to_sign.encode("utf-8"), hashlib.sha256
+    ).hexdigest()
+
+    headers["Authorization"] = (
+        f"AWS4-HMAC-SHA256 Credential={access_key}/{credential_scope}, "
+        f"SignedHeaders={signed_headers}, Signature={signature}"
+    )
+
+    req = urllib.request.Request(f"{endpoint}?{query_string}", headers=headers)
+    try:
+        with urllib.request.urlopen(req) as resp:
+            xml_root = ET.fromstring(resp.read())
+            for elem in xml_root.iter():
+                if "}" in elem.tag:
+                    elem.tag = elem.tag.split("}", 1)[1]
+            return xml_root
+    except urllib.error.HTTPError as e:
+        sys.exit(f"AWS API Error ({e.code}): {e.read().decode('utf-8')}")
+
+
+def infer_user(meta):
+    meta = meta.lower()
+    os_users = (
+        ("ubuntu", "ubuntu"),
+        ("debian", "admin"),
+        ("centos", "centos"),
+        ("fedora", "fedora"),
+        ("rocky", "rocky"),
+        ("alpine", "alpine"),
+        ("suse", "ec2-user"),
+        ("rhel", "ec2-user"),
+        ("amzn", "ec2-user"),
+    )
+    for keyword, user in os_users:
+        if keyword in meta:
+            return user
+    return "ec2-user"
+
+
+def get_users_by_ami(image_ids):
+    unique_ids = sorted({iid for iid in image_ids if iid})
+    users = {}
+    if not unique_ids:
+        return users
+
+    params = {"Action": "DescribeImages"}
+    for idx, img_id in enumerate(unique_ids, 1):
+        params[f"ImageId.{idx}"] = img_id
+
+    xml_root = ec2_request(params)
+    for img in xml_root.findall(".//imagesSet/item"):
+        meta = f"{img.findtext('name', '')} {img.findtext('description', '')}"
+        users[img.findtext("imageId")] = infer_user(meta)
+    return users
+
+
+def get_instance(name):
+    xml_root = ec2_request({
+        "Action": "DescribeInstances",
+        "Filter.1.Name": "tag:Name",
+        "Filter.1.Value.1": name,
+    })
+
+    instances = [
+        inst
+        for inst in xml_root.findall(".//instancesSet/item")
+        if inst.findtext("instanceState/name") != "terminated"
+    ]
+
+    if not instances:
+        sys.exit(f"Error: No active instance found with Name='{name}'")
+    if len(instances) > 1:
+        sys.exit(f"Error: Multiple active instances found with Name='{name}'")
+
+    return instances[0]
+
+
+def detect_pem(inst):
+    key_name = inst.findtext("keyName")
+    if key_name:
+        for candidate in (f"~/.ssh/{key_name}.pem", f"~/.ssh/{key_name}"):
+            expanded = os.path.expanduser(candidate)
+            if os.path.isfile(expanded):
+                return expanded
+
+    pem = os.path.expanduser(input(f"Path to PEM key ({key_name or 'unknown'}): ").strip())
+    if not os.path.isfile(pem):
+        sys.exit(f"Error: PEM file not found at '{pem}'")
+    return pem
+
+
+def list_instances():
+    xml_root = ec2_request({"Action": "DescribeInstances"})
+    instances = [
+        inst
+        for inst in xml_root.findall(".//instancesSet/item")
+        if inst.findtext("instanceState/name") != "terminated"
+    ]
+
+    users_by_ami = get_users_by_ami(inst.findtext("imageId") for inst in instances)
+
+    rows = [("ID", "NAME", "PUBLIC IP", "STATE", "PEM", "USER")]
+    for inst in instances:
+        iid = inst.findtext("instanceId") or "-"
+        name = next(
+            (t.findtext("value") for t in inst.findall("tagSet/item") if t.findtext("key") == "Name"),
+            "-",
+        ) or "-"
+        ip = inst.findtext("ipAddress") or "NONE"
+        state = inst.findtext("instanceState/name") or "-"
+        pem = inst.findtext("keyName") or "NONE"
+        user = users_by_ami.get(inst.findtext("imageId"), "ec2-user")
+        rows.append((iid, name, ip, state, pem, user))
+
+    widths = [max(len(row[i]) for row in rows) for i in range(len(rows[0]))]
+    for row in rows:
+        print("  ".join(val.ljust(widths[i]) for i, val in enumerate(row)))
+
+
+def main():
+    if len(sys.argv) == 2 and sys.argv[1] in ("list", "ls"):
+        list_instances()
+        return
+
+    if len(sys.argv) != 3 or sys.argv[1] not in ("start", "stop", "state", "ip", "ssh"):
+        sys.exit("USAGE: cove [list|ls] | cove [start|stop|state|ip|ssh] [USER@]NAME")
+
+    cmd, target = sys.argv[1], sys.argv[2]
+    user_override, name = target.split("@", 1) if "@" in target else (None, target)
+
+    inst = get_instance(name)
+    inst_id = inst.findtext("instanceId")
+
+    if cmd == "start":
+        ec2_request({"Action": "StartInstances", "InstanceId.1": inst_id})
+        print(f"Starting {name} ({inst_id})")
+    elif cmd == "stop":
+        ec2_request({"Action": "StopInstances", "InstanceId.1": inst_id})
+        print(f"Stopping {name} ({inst_id})")
+    elif cmd == "state":
+        print(inst.findtext("instanceState/name"))
+    elif cmd == "ip":
+        print(inst.findtext("ipAddress") or "NONE")
+    elif cmd == "ssh":
+        state = inst.findtext("instanceState/name")
+        if state in ("stopped", "stopping"):
+            while state == "stopping":
+                print(f"Waiting for {name} to finish stopping...", file=sys.stderr)
+                time.sleep(3)
+                inst = get_instance(name)
+                state = inst.findtext("instanceState/name")
+            print(f"Starting {name} ({inst_id})...", file=sys.stderr)
+            ec2_request({"Action": "StartInstances", "InstanceId.1": inst_id})
+
+        ip = inst.findtext("ipAddress")
+        while state != "running" or not ip:
+            print(f"Waiting for {name} to become ready (state: {state})...", file=sys.stderr)
+            time.sleep(3)
+            inst = get_instance(name)
+            state = inst.findtext("instanceState/name")
+            ip = inst.findtext("ipAddress")
+
+        users_by_ami = get_users_by_ami([inst.findtext("imageId")])
+        user = user_override or users_by_ami.get(inst.findtext("imageId"), "ec2-user")
+        pem = detect_pem(inst)
+        print(f"Connecting to {user}@{ip} using {pem}...", file=sys.stderr)
+        os.execvp("ssh", ["ssh", "-i", pem, f"{user}@{ip}"])
+
+
+if __name__ == "__main__":
+    main()
+

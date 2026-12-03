@@ -1,7 +1,7 @@
 export DOG_NOTE=~/.dog/note.tmp
 rm -rf $DOG_NOTE
 dognote () {
-    [ $1. == --cat. ] && cat $DOG_NOTE && return
-    [ $1. == .      ] && return
+    [ "$1" == "--cat" ] && cat $DOG_NOTE && return
+    [ "$1" == ""      ] && return
     echo "dognote: $*" >> $DOG_NOTE 
 }
