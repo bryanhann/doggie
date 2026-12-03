@@ -1,2 +1,4 @@
+#!/usr/bin/env bash
+
 export DOG_NAME=$(cat ~/.dog/name 2> /dev/null)
 [ -z $DOG_NAME ] && export DOG_NAME="ANONYMOUS-DOG"
