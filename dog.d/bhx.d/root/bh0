@@ -40,4 +40,3 @@ bh0 () {
     bh0sh "$@"
 }
 
-mkdir -p $DIRTY_CACHE
