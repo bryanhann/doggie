@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+curl -fs $BHX_URL/$1 --output $2

@@ -1,0 +1,99 @@
+cat << EOF
+
+How to reliably set up a repeatable environment on different
+machines with different capabilities?
+
+The [bhx] rescue system avoids many vagaries by keeping
+its requirements minimal: [sh] and [curl].
+
+With only this, you can conveniently source scripts from
+the bhx library that lives in a publically readable Amazon
+S3 bucket.  When you invoke [ . bhx <script> ] then at the
+heart of [bhx] is something like:
+
+    curl <path/to/script> | sh
+
+In short: [bhx] will curl scripts and execute them for you,
+without you haveing to install anything other than the [bhx]
+script itself.
+
+These scripts can call other scripts (or themselves) precisely
+by the same syntax: [. bhx <script>]. This is nicely illustrated
+by invoking [. bhx math/fact 5]. The script [math/fact] calls
+itself recursively. All execution takes place on your machine.
+The chief overhead is repeated curl downloads.
+
+There is no caching. This rescue environment is meant to be
+short and sweet and foolproof, with minimal footprint on your
+machine.
+
+That said: in addition to installing the [bhx] script to your
+bin, [bhx] also creates a home folder [~/__BHX__] for purposes
+of bookkeeping.  It's meant to be bold and in your face. Nothing
+on your machine outside of this folder will be touched.
+
+----
+
+Purity.
+
+Most of the scripts are pure: they always return the 
+same output for the same input without side effects,
+as appropriate for functional programming.
+
+---
+
+Impurity.
+
+Impurity has to do with state. I use the definite
+article ('the') to indicate everything impure. All
+impure functions start 'the/' and control files
+in the folder [~/__BHX__/the], pointed at by the
+environment variable [BHX_THE].
+
+Here are examples of use of impure functions:
+
+    the/get4name
+
+        . bhx the/get4name foo.zip
+        
+        Download [foo.zip] to [BHX_THE/foo.zip]
+
+    the/unzip4name
+
+        . bhx the/unzip4name foo.zip
+
+        Unzip [BHX_THE/foo.zip] to [BHX_THE/foo]
+
+Zipped files will typically be encrypted.  To keep
+things short and sweet, this expects the environment
+variable [BHX_MASTER_KEY] to be set to the password
+needed.
+
+Remember: this is quick and dirty, just to get to the
+next stage.  All anticipated zip files will be encrypted
+with the one password.
+
+---
+
+Installing Stage One (aws cli)
+
+(I assume you have [aws cli] installed.  Installing
+[aws cli] is currenty outside the purview of [bhx].)
+What is describe here is downloading and installing
+credentials.
+
+This can be done in one line:
+
+    . bhx the/aws
+
+This WILL make a change outside of __BHX__ (I lied),
+but only by nondestructively appending lines to the
+files [~/.aws/config] and [~/.aws/credentials], and
+creating the script [~/.aws/bhx.activate.sh].
+
+This adds the [bhx] aws profile. Further setup 
+will sourc [bhx.activate.sh] to set AWS_PROFILE
+to bhx.
+
+
+EOF

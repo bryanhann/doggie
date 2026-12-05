@@ -1,0 +1,10 @@
+unset key
+src=$DIRTY_CACHE/$1 ; shift
+if [ $1. == -p. ]; then
+    key=$2
+else
+    key=$(bh0 dirt/masterkey --echo) || return 1
+fi
+dst=$(dirname $src)
+echo 6666 unzip -P $key $src -d $dst 
+unzip -P $key $src -d $dst 

@@ -1,0 +1,9 @@
+[ -z $1 ] && return 1
+
+bh0 dirt/validate $1 && {
+    aws s3 cp $DIRTY_CACHE/$1 $DIRTY_S3/$1
+    return 0
+}
+
+echo >&2 "skipping bad password: [$1]"
+return 2

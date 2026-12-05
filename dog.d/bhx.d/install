@@ -1,0 +1,2 @@
+curl -fs $BHX_URL/bh0 --output ~/bh0
+. ~/bh0

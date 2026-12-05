@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+[ -z $1 ] && cat <<VALIDATE && return 1
+USAGE:
+    bh0 dirt/validate PATH [-p PASSWORD]
+DESCRIPTION:
+    Validate the password of the zipfile
+    at supplied path. If not provided with
+    option [-p], use the masterkey.
+VALIDATE
+
+target=$DIRTY_CACHE/$1
+[   $2. == -p. ] && key=$3
+[ ! $2. == -p. ] && key=$(bh0 dirt/masterkey --echo) || return 99
+
+unzip -tq -P $key $target > /dev/null 2> /dev/null
+return $?
+

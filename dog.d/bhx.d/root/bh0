@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+################################################################
+[   "$bs" == "$0" ] && export fds1=exit    && export fds0=
+[ ! "$bs" == "$0" ] && export fds1=return  && export fds0=.
+while [ -L $bs ]; do bs=$(readlink $bs); done
+################################################################
+# asset: $bs is the path to this file.
+################################################################
+
+bh0sh () {
+    [ -z $1 ] && {
+	echo "try: bh0 help"
+	return 0
+    }
+    c=$1 # cmd
+    t=$(mktemp)
+    shift
+    curl -fs $BHX_URL/$c > $t && {
+        . $t "$@" 
+	e=$?
+    } || {
+        echo "bh0: [$c] not found"
+	e=66
+    }
+
+    unset c
+    unset t
+    return $e
+}
+
+bh0 () {
+    export BHX_URL=https://dogopen.s3.us-east-1.amazonaws.com/bhx
+    export BHX_S3=s3://dogopen/bhx
+    export BHX_CACHE=~/bhx.cache
+    export DIRTY_URL=https://bryanpubliccrypt.s3.us-east-1.amazonaws.com/dirt
+    export DIRTY_S3=s3://bryanpubliccrypt/dirt
+    export DIRTY_CACHE=~/__dirty__
+    mkdir -p $DIRTY_CACHE
+    bh0sh "$@"
+}
+
+bh0 $*
+mkdir -p $DIRTY_CACHE

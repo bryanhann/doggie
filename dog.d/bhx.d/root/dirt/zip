@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+k=$(bh0 dirt/masterkey --echo) || return
+[ -z $1 ] && echo path requires && return
+name=$(basename $1)
+path=$DIRTY_CACHE/$1
+[ ! -e $path     ] && echo not found && return 88
+[ ! -e $path.zip ] && echo already zipped
+pushd $(dirname $path) 2> /dev/null
+echo use the key: $k
+zip -rez $name.zip $name
+unzip -tq -P $key $name.zip > /dev/null 2> /dev/null && {
+    echo >&2 created encrypted $name.zip
+} || {
+    echo >&2 "you used the wrong key. Deleating $name.zip"
+    rm $name.zip
+}
+popd 2> /dev/null
+

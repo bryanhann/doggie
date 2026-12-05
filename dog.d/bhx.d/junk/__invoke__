@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+_export () { export $1="$2" ; }
+
+_export BHX_URL  https://bryanpubliccrypt.s3.us-east-1.amazonaws.com/bhx
+_export BHX_HOME $HOME/__BHX__
+_export BHX_TMP  $BHX_HOME/tmp
+_export BHX_BIN  $BHX_HOME/bin
+_export BHX_THE  $BHX_HOME/the
+
+mkdir -p $BHX_TMP
+mkdir -p $BHX_BIN
+mkdir -p $BHX_THE
+
+our () {
+    [ -z $1 ] && CMD=noart || CMD=$1
+    shift
+    local TARGET=$BHX_URL/$CMD
+    local PROXY=$BHX_TMP/proxy.$RANDOM
+    curl -fL -sSL $TARGET -o $PROXY 2> /dev/null
+    [ ! -f $PROXY ] && { echo unknown command: $CMD; return; }
+    local EXT=${CMD##*.}
+    case x$EXT in
+        xpy)
+	    python3 $PROXY "$@"
+	    return $?
+	    ;;
+        *)
+	    source $PROXY "$@"
+	    return $?
+	    ;;
+    esac
+    rm $PROXY
+
+}
+
+our $*
+
+return $?

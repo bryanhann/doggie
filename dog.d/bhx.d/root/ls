@@ -1,0 +1,1 @@
+aws s3 ls $BHX_S3/ --recursive

@@ -1,0 +1,20 @@
+cat <<EOF
+./math/dec
+./math/isnat
+./math/mul2
+./math/add2
+./math/fact
+./misc/die
+./misc/date
+./dirt/masterkey
+./dirt/ls
+./dirt/zip
+./dirt/unzip
+./dirt/pull
+./dirt/push
+./dirt/validate
+./ls
+./bh0
+./MANIFEST
+./help
+EOF

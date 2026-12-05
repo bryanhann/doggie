@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-export BHX_URL=https://dogopen.s3.us-east-1.amazonaws.com/bhx
+source $BASH_SOURCE.d/.init.sh
+
 bs=$BASH_SOURCE
 export dog_cmd="$dog_cmd $(basename $bs)"
 [ -f $bs.d/$1 ] && {

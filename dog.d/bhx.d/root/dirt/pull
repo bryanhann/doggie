@@ -1,0 +1,8 @@
+
+s=$DIRTY_URL/$1
+d=$DIRTY_CACHE/$1
+pushd $DIRTY_CACHE > /dev/null
+curl --create-dirs -fs $s --output $1
+popd > /dev/null
+ 
+

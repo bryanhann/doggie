@@ -1,0 +1,8 @@
+case $1. in .|-h|--help.i) cat <<USAGE ; $fds1 ;;
+USAGE:
+    dog bhx pull DST
+DESCRIPTION:
+    sync the entire bhx bucket to DST
+USAGE
+esac
+aws s3 sync $BHX_S3 $1

@@ -1,0 +1,9 @@
+fn () {
+    local M="bh0 math"
+    local mul2=$M/mul2
+    local fact=$M/fact
+    local dec=$M/dec
+    [ $1. == 0. ] && echo 1 
+    [ $1. == 0. ] || $mul2 $1 $($fact $($dec $1))
+}
+fn $*
