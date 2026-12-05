@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+export BHX_URL=https://dogopen.s3.us-east-1.amazonaws.com/bhx
+bs=$BASH_SOURCE
+export dog_cmd="$dog_cmd $(basename $bs)"
+[ -f $bs.d/$1 ] && {
+    $fds0 $bs.d/"$@"
+    $fds1 $?
+}
+
+echo usage:
+for name in $(ls $bs.d); do
+    [ ! -f $bs.d/$name ] && continue
+    [ ! -x $bs.d/$name ] && echo "    . $dog_cmd $name"
+    [   -x $bs.d/$name ] && echo "    $dog_cmd $name"
+done
