@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-k=$(bh0 dirt/masterkey --echo) || return
+k=$(bh0 dirt/masterkey echo) || return
 [ -z $1 ] && echo path requires && return
 name=$(basename $1)
 path=$DIRTY_CACHE/$1
