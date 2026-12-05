@@ -1,0 +1,1 @@
+echo $DIRTY_CACHE/$1
