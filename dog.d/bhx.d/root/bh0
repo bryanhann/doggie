@@ -40,5 +40,4 @@ bh0 () {
     bh0sh "$@"
 }
 
-bh0 $*
 mkdir -p $DIRTY_CACHE
