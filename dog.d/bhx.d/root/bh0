@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 ################################################################
+bs=$BASH_SOURCE
 [   "$bs" == "$0" ] && export fds1=exit    && export fds0=
 [ ! "$bs" == "$0" ] && export fds1=return  && export fds0=.
 while [ -L $bs ]; do bs=$(readlink $bs); done

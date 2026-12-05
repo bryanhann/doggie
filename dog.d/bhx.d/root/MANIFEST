@@ -10,11 +10,11 @@ cat <<EOF
 ./dirt/ls
 ./dirt/zip
 ./dirt/unzip
-./dirt/pull
-./dirt/push
 ./dirt/validate
+./dirt/download
+./dirt/upload
 ./ls
-./bh0
 ./MANIFEST
 ./help
+./bh0
 EOF
