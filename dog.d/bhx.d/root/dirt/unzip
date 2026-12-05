@@ -7,4 +7,4 @@ else
 fi
 dst=$(dirname $src)
 echo 6666 unzip -P $key $src -d $dst 
-unzip -P $key $src -d $dst 
+unzip -o -P $key $src -d $dst 
