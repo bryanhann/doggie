@@ -1,0 +1,8 @@
+case ":\$PATH:" in               # magic-bh0
+  *":~/.local/bin:"*)            # magic-bh0
+     echo lbin already on path   # magic-bh0
+     ;;                          # magic-bh0
+  *)                             # magic-bh0
+     echo adding lbin to path    # magic-bh0
+     export PATH=~/.local/bin:\$PATH  # magic-bh0
+esac                            # magic-bh0

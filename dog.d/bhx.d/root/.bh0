@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+################################################################
+bs=$BASH_SOURCE
+[   "$bs" == "$0" ] && export fds1=exit    && export fds0=
+[ ! "$bs" == "$0" ] && export fds1=return  && export fds0=.
+while [ -L $bs ]; do bs=$(readlink $bs); done
+################################################################
+# asset: $bs is the path to this file.
+################################################################
+_export () { export $1="$2"; }
+_export BHX_URL     https://dogopen.s3.us-east-1.amazonaws.com/bhx
+_export BHX_S3      s3://dogopen/bhx
+_export BHX_CACHE   ~/bhx.cache
+_export DIRTY_URL   https://bryanpubliccrypt.s3.us-east-1.amazonaws.com/dirt
+_export DIRTY_S3    s3://bryanpubliccrypt/dirt
+_export DIRTY_CACHE ~/__dirty__
+_export DIRTY_KEY   $DIRTY_CACHE/MASTERKEY
+
+################################################################
+#  The main function:
+#      bh0()
+################################################################
+
+bh0 () {
+    [ $1. == .     ] && echo try: bh0 help && return
+    [ $1. == help. ] && bh0_help && return
+    _export path    $1
+    _export ext     ${1##*.}
+    _export dirt    $DIRTY_CACHE/$1
+    _export url     $BHX_URL/$1
+    curl -fs $url -o $dirt --create-dirs || {
+	   echo bad command: $path
+	   return 1
+    }
+    shift
+    case _$ext in
+        _txt) cat $dirt         ;;
+        _zip) bh0zip $dirt "$@" ;;
+        _py)  bh0py  $dirt "$@" ;;
+        *)    bh0sh  $dirt "$@" ;;
+    esac
+}
+
+################################################################
+#  The handler functions:
+#      bh0sh() 
+#      bh0py()
+#      bh0zip()
+################################################################
+
+bh0sh () { 
+    $fds0 "$@"
+}
+
+bh0py () { 
+    chmod +x $1
+    "$@"
+}
+bh0zip () {
+    path=$1
+    opt=$2
+    key=$3
+    case $opt. in
+	-i.)
+            unzip -o $path -d $(dirname $path)
+            return
+	    ;;
+        -p.) 
+            [ -z $key ] && key=$(cat $DIRTY_KEY 2> /dev/null)
+            [ -z $key ]	&& echo 'bh0: masterkey not found'
+            [ -z $key ]	&& echo 'try: bh0 MASTERKEY.zip -p <password>'
+            [ -z $key ] && return 1
+            unzip -o -P $key $path -d $(dirname $path)
+	    ;;
+        *)
+	    echo downloaded zip file	
+	    ;;
+    esac	    
+}
+###################################################################
+bh0_curl () {
+    curl --create-dirs -fs $url --output $dirt && return 0
+    echo "bad: [$path]"
+    return 1
+}
+
+
+bh0_help () {
+cat << EOF
+USAGE:
+
+    bh0 path/to/target.zip     
+        -- download and attempt to unzip target
+    bh0 path/to/target.py [ARGS]
+        -- execute target as a python script
+    bh0 path/to/target [ARGS]   
+        -- source target as a shell script
+
+DESCRIPTION:
+
+    [bh0] lets you run script and download zipfiles from a
+    publicly readable readable S3 bucket.  To do this it 
+    creates a single cache folder in your home directory.
+    In all documentation the full path of this folder is
+    referred to as '<DIRTY>'.
+
+DOCUMENTSTION:
+
+    try: bh0 help/help
+
+EOF
+}
+
+bh0 $*
+

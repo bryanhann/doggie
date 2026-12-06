@@ -1,17 +1,5 @@
 cat <<EOF
 ./MANIFEST
-./bh0
-./dirt/download
-./dirt/ls
-./dirt/masterkey
-./dirt/unzip
-./dirt/upload
-./dirt/validate
-./dirt/zip
-./dirt/resolve
-./dirt/activate
-./dirt/install
-./help
 ./ls
 ./math/add2
 ./math/dec
@@ -20,4 +8,13 @@ cat <<EOF
 ./math/mul2
 ./misc/date
 ./misc/die
+./misc/hello.py
+./help/help
+./help/passwords
+./welcome.txt
+./.bh0
+./install
+./activate
+./.install
+./key
 EOF

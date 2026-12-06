@@ -28,7 +28,10 @@ bh0sh () {
     unset t
     return $e
 }
-
+bh0zip () {
+    curl -fs $BHX_URL/$1 > $DIRTY_COVE
+}
+    
 bh0 () {
     export BHX_URL=https://dogopen.s3.us-east-1.amazonaws.com/bhx
     export BHX_S3=s3://dogopen/bhx
@@ -37,6 +40,16 @@ bh0 () {
     export DIRTY_S3=s3://bryanpubliccrypt/dirt
     export DIRTY_CACHE=~/__dirty__
     mkdir -p $DIRTY_CACHE
-    bh0sh "$@"
+    ext=${1##*.}
+    case .$ext in
+        .zip)
+            bh0zip "$@"
+	    ;;
+        .py)
+	    bh0py "$@"
+	    ;;
+        *)
+            bh0sh "$@"
+	    ;;
+    esac
 }
-

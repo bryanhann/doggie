@@ -1,0 +1,12 @@
+### BEGIN ADDED SECTION          # magic-bh0
+foo=~/.local/bin                 # magic-bh0
+case ":$PATH:" in                # magic-bh0
+  *":$foo:"*)                    # magic-bh0
+      ;;                         # magic-bh0
+  *)                             # magic-bh0
+      export PATH=$foo:$PATH     # magic-bh0
+      ;;                         # magic-bh0
+esac                             # magic-bh0
+[ -f $foo/bh0 ] && . $foo/bh0 -q # magic-bh0
+unset foo                        # magic-bh0
+### END ADDED SECTION            # magic-bh0

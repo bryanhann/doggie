@@ -13,4 +13,6 @@ echo 'cat <<EOF' >MANIFEST
 find . -type f >> MANIFEST
 echo EOF >> MANIFEST
 
-aws s3 sync $BHX_ROOT $BHX_S3 --delete
+aws s3 sync $BHX_ROOT  $BHX_S3 --delete
+aws s3 sync $CRYPT_S3  $BHX_S3
+

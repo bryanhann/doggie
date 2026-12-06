@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+
+#################################################
+#  This is the [bh0] installation script
+#################################################
+
+lbin=~/.local/bin
+src=https://dogopen.s3.us-east-1.amazonaws.com/bhx/.bh0
+dst=$lbin/.bh0
+rc=~/.bashrc
+
+mkdir -p $lbin
+curl -fs $src --output $dst
+cat $rc >/dev/null >>/dev/null || rm -rf $rc
+touch $rc
+sed -i '/bh0-magic/d' $rc
+echo "source $lbin/.bh0  # bh0-magic" >> $rc
+

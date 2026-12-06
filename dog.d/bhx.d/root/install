@@ -1,10 +1,17 @@
-curl -fs https://dogopen.s3.us-east-1.amazonaws.com/bhx/bh0 --output ~/bh0
+case $1. in .|-h.|--help.) cat <<EOF ; return 1 ;;
 
-magic=magic_bh0
+USAGE:
+    bh0 install <path>
 
-for name in .bashrc .bash_profile; do
-sed -i '/magic_bh0/d' ~/$name
-cat >> ~/$name <<EOF
-[ -f ~/bh0 ] && source ~/bh0  # magic_bh0 ok!
+Syntactic sugar for:
+    <DIRTY>/<path>/install
+
 EOF
-done
+esac
+
+if [ -f $DIRTY_CACHE/$1/install ]; then
+     $DIRTY_CACHE/$1/install
+else
+     echo bh0: [$1/install] not founc
+fi
+

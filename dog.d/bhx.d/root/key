@@ -1,0 +1,34 @@
+file=__masterkey__
+path=$DIRTY_CACHE/$file
+bh0 dirt/download $file.zip
+
+case $1.$2 in
+    echo.)
+        [ -f $path ] && cat $path && return 0
+        echo >&2 "try: bh0 dirt/masterkey --install"
+        return 1
+        ;;
+    decrypt.)
+        unzip -o $path.zip -d $(dirname $path)
+        return
+        ;;
+    decrypt.-P)
+        unzip -o -P $3 $path.zip -d $(dirname $path)
+        return
+        ;;
+esac
+
+
+cat >&2 <<HELP
+
+USAGE:
+    bh0 dirt/masterkey echo
+    bh0 dirt/masterkey install [-p ULTIMATE]
+DESCRIPTION:
+    Install the masterkey or echo after installation.
+
+The masterkey is used to encrypt and decrypt the dirt.
+It alone is a piece of dirt that can be decrypted only
+with the ULTIMATE key.
+
+HELP

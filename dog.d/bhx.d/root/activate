@@ -1,0 +1,18 @@
+case $1. in .|-h.|--help.) cat <<EOF ; return 1 ;;
+
+USAGE:
+    bh0 activate <path>
+
+Syntactic sugar for:
+    source <DIRTY>/<path>/activate.sh
+
+EOF
+esac
+
+
+if [ -f $DIRTY_CACHE/$1/activate.sh ]; then
+     . $DIRTY_CACHE/$1/activate.sh
+else
+     echo bh0: [$1/activate.sh] not found
+fi
+
